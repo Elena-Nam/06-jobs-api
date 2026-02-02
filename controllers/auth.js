@@ -3,16 +3,11 @@ const { StatusCodes } = require('http-status-codes')
 const {BadRequestError, UnauthenticatedError} = require('../errors')
 
 const register = async(req, res) => {
-  try {
-    const user = await User.create({...req.body})
-    const token = user.createJWT()
-    res
-      .status(StatusCodes.CREATED)
-      .json({ user:{name: user.name}, token })
-  } catch (error) {
-    console.error('REGISTER ERROR:', error)
-    res.status(500).json({ message: error.message })
-  }
+  const user = await User.create({...req.body})
+  const token = user.createJWT()
+  res
+    .status(StatusCodes.CREATED)
+    .json({ user:{name: user.name}, token })
 }
 
 const login = async(req, res) => {
