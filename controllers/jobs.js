@@ -4,11 +4,19 @@ const Job = require('../models/Job')
 
 
 const getAllJobs = async(req, res) => {
-  res.send('get all jobs')
+  const jobs = await Job.find({createdBy: req.user.userId}).sort('createdAt')
+  res.status(StatusCodes.OK).json({jobs, count: jobs.length})
 }
 
 const getJob = async(req, res) => {
-  res.send('get a job')
+  const {user:{userId}, params:{id:jobId}} = req
+  const job = await Job.findOne({
+    _id: jobId, createdBy: userId
+  })
+  if(!job){
+    throw new NotFoundError(`No job with id ${jobId}`)
+  }
+  res.status(StatusCodes.OK).json({job})
 }
 
 const createJob = async(req, res) => {
@@ -18,12 +26,37 @@ const createJob = async(req, res) => {
 }
 
 const updateJob = async(req, res) => {
-  res.send('update a job')
+  const {
+    body:{company, position},
+    user: { userId },
+    params: { id: jobId },
+  } = req
+
+  if(company === "" || position === ""){
+    throw new BadRequestError("company or position fileds cannot be empty")
+  }
+  const job = await Job.findByIdAndUpdate({
+    _id: jobId,
+    createdBy: userId,
+  }, req.body, {new: true, runValidators: true})
+  if (!job) {
+    throw new NotFoundError(`No job with id ${jobId}`)
+  }
+  res.status(StatusCodes.OK).json({ job })
 }
 
 const deleteJob = async(req, res) => {
-  res.send('delete a job')
+  const {user:{userId}, params:{id:jobId}} = req
+
+  const job = await Job.findOneAndRemove({
+    _id: jobId, createdBy: userId
+  })
+  if(!job){
+    throw new NotFoundError(`No job with id ${jobId}`)
+  }
+  res.status(StatusCodes.OK).send()
 }
+  
 
 
 module.exports = { 
